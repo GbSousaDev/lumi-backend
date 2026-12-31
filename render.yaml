@@ -1,0 +1,6 @@
+build:
+  commands:
+    - ./gradlew build -x test
+  env:
+    JAVA_HOME: /usr/local/openjdk-21
+  command: java -jar build/libs/LUMI-0.0.1-SNAPSHOT.jar
