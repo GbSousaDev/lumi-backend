@@ -1,14 +1,13 @@
 package com.Lumi.br.LUMI.service;
 
 import com.Lumi.br.LUMI.model.Reminder;
-import com.Lumi.br.LUMI.repository.ReminderRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,47 +15,59 @@ import java.util.Map;
 @Service
 public class NotionIntegrationService {
 
-    @Autowired
-    private ReminderRepository reminderRepository;
+    private static final Logger log = LoggerFactory.getLogger(NotionIntegrationService.class);
 
-    @Autowired
-    private org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate;
+    private final RestTemplate restTemplate = new RestTemplate();
+    private final String notionToken;
+    private final String notionDatabaseId;
 
-    // Chaves de configuração do Notion (Você poderá preencher com sua Integration Token e Database ID)
-    private final String NOTION_TOKEN = "secret_sua_integration_token_aqui";
-    private final String NOTION_DATABASE_ID = "seu_database_id_aqui";
+    public NotionIntegrationService(
+            @Value("${notion.api.token:}") String notionToken,
+            @Value("${notion.database.id:}") String notionDatabaseId) {
+        this.notionToken = notionToken == null ? "" : notionToken.trim();
+        this.notionDatabaseId = notionDatabaseId == null ? "" : notionDatabaseId.trim();
+    }
 
-    // Método chamado quando um lembrete é criado para sincronizar com o Notion
+    public boolean isConfigured() {
+        return !notionToken.isBlank() && !notionDatabaseId.isBlank()
+                && !notionToken.contains("sua_integration")
+                && !notionDatabaseId.contains("seu_database_id");
+    }
+
     public void syncReminderToNotion(Reminder reminder) {
+        if (!isConfigured()) {
+            return; // Not configured: skip silently (no fake "connected" state)
+        }
         try {
-            RestTemplate restTemplate = new RestTemplate();
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.set("Authorization", "Bearer " + NOTION_TOKEN);
+            headers.setBearerAuth(notionToken);
             headers.set("Notion-Version", "2022-06-28");
 
-            // Monta o corpo da requisição para a API do Notion (Database Pages)
             Map<String, Object> body = new HashMap<>();
-            body.put("parent", Map.of("database_id", NOTION_DATABASE_ID));
+            body.put("parent", Map.of("database_id", notionDatabaseId));
 
             Map<String, Object> properties = new HashMap<>();
-            properties.put("Title", Map.of("title", List.of(Map.of("text", Map.of("content", reminder.getTitle())))));
-            
-            if (reminder.getDescription() != null) {
+            properties.put("Name", Map.of("title", List.of(Map.of("text", Map.of("content", reminder.getTitle())))));
+
+            if (reminder.getDescription() != null && !reminder.getDescription().isBlank()) {
                 properties.put("Description", Map.of("rich_text", List.of(Map.of("text", Map.of("content", reminder.getDescription())))));
+            }
+            if (reminder.getReminderTime() != null) {
+                properties.put("Reminder Time", Map.of("date", Map.of("start", reminder.getReminderTime().toString())));
             }
 
             body.put("properties", properties);
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
-            
-            // Só executa se o token estiver configurado
-            if (!NOTION_TOKEN.contains("sua_integration")) {
-                restTemplate.postForEntity("https://api.notion.com/v1/pages", entity, String.class);
-                System.out.println("📝 [NOTION SYNC] Lembrete sincronizado com sucesso com o Notion!");
+            ResponseEntity<String> response = restTemplate.postForEntity("https://api.notion.com/v1/pages", entity, String.class);
+            if (response.getStatusCode().is2xxSuccessful()) {
+                log.info("Notion sync ok for reminder id={}", reminder.getId());
+            } else {
+                log.warn("Notion sync returned status={} for reminder id={}", response.getStatusCode(), reminder.getId());
             }
         } catch (Exception e) {
-            System.out.println("⚠️ [NOTION SYNC] Erro ao sincronizar com Notion (verifique as credenciais): " + e.getMessage());
+            log.warn("Notion sync failed for reminder id={}: {}", reminder.getId(), e.getMessage());
         }
     }
 }
