@@ -55,10 +55,9 @@ public class ReminderController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteReminder(@PathVariable Long id) {
-        if (reminderService.findById(id).isEmpty()) {
+        if (!reminderService.delete(id)) {
             return ResponseEntity.notFound().build();
         }
-        reminderService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

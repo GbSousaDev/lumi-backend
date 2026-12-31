@@ -2,12 +2,14 @@ package com.Lumi.br.LUMI.service;
 
 import com.Lumi.br.LUMI.model.Reminder;
 import com.Lumi.br.LUMI.repository.ReminderRepository;
+import com.Lumi.br.LUMI.security.AuthUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class ReminderService {
@@ -22,16 +24,28 @@ public class ReminderService {
         this.notionIntegrationService = notionIntegrationService;
     }
 
+    private UUID currentUserId() {
+        UUID id = AuthUser.id();
+        if (id == null) throw new IllegalStateException("Usuario nao autenticado");
+        return id;
+    }
+
     public List<Reminder> findAll() {
-        return reminderRepository.findAllByOrderByReminderTimeAsc();
+        return reminderRepository.findAllByUserIdOrderByReminderTimeAsc(currentUserId());
     }
 
     public Optional<Reminder> findById(Long id) {
-        return reminderRepository.findById(id);
+        return reminderRepository.findByIdAndUserId(id, currentUserId());
     }
 
     public Reminder save(Reminder reminder) {
+        UUID userId = currentUserId();
         reminder.setId(null); // never trust client-provided id on create
+        reminder.setUserId(userId);
+        if (reminder.getCreatedBy() == null || reminder.getCreatedBy().isBlank()) {
+            String email = AuthUser.email();
+            reminder.setCreatedBy(email != null ? email : "lumi-web");
+        }
         Reminder saved = reminderRepository.save(reminder);
         try {
             notionIntegrationService.syncReminderToNotion(saved);
@@ -42,12 +56,11 @@ public class ReminderService {
     }
 
     public Optional<Reminder> update(Long id, Reminder incoming) {
-        return reminderRepository.findById(id).map(existing -> {
+        return reminderRepository.findByIdAndUserId(id, currentUserId()).map(existing -> {
             existing.setTitle(incoming.getTitle());
             existing.setDescription(incoming.getDescription());
             existing.setReminderTime(incoming.getReminderTime());
             existing.setCompleted(Boolean.TRUE.equals(incoming.getCompleted()));
-            existing.setCreatedBy(incoming.getCreatedBy());
             Reminder saved = reminderRepository.save(existing);
             try {
                 notionIntegrationService.syncReminderToNotion(saved);
@@ -59,13 +72,17 @@ public class ReminderService {
     }
 
     public Optional<Reminder> setCompleted(Long id, boolean completed) {
-        return reminderRepository.findById(id).map(existing -> {
+        return reminderRepository.findByIdAndUserId(id, currentUserId()).map(existing -> {
             existing.setCompleted(completed);
             return reminderRepository.save(existing);
         });
     }
 
-    public void delete(Long id) {
-        reminderRepository.deleteById(id);
+    public boolean delete(Long id) {
+        UUID userId = currentUserId();
+        return reminderRepository.findByIdAndUserId(id, userId).map(existing -> {
+            reminderRepository.delete(existing);
+            return true;
+        }).orElse(false);
     }
 }
