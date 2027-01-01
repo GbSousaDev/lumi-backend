@@ -63,6 +63,7 @@ public class ReminderService {
             existing.setTitle(incoming.getTitle());
             existing.setDescription(incoming.getDescription());
             existing.setReminderTime(incoming.getReminderTime());
+            existing.setEndTime(incoming.getEndTime());
             existing.setCompleted(Boolean.TRUE.equals(incoming.getCompleted()));
             if (incoming.getColor() != null && !incoming.getColor().isBlank()) {
                 existing.setColor(incoming.getColor());

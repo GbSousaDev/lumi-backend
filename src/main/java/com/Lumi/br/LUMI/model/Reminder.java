@@ -32,6 +32,9 @@ public class Reminder {
     @Column(name = "reminder_time", nullable = false)
     private LocalDateTime reminderTime;
 
+    @Column(name = "end_time")
+    private LocalDateTime endTime;
+
     @Column(nullable = false)
     private Boolean completed = false;
 

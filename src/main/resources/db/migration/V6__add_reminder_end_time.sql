@@ -1,0 +1,2 @@
+ALTER TABLE tb_reminders
+    ADD COLUMN IF NOT EXISTS end_time TIMESTAMP NULL;
