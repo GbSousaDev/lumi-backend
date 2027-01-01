@@ -41,6 +41,9 @@ public class Reminder {
     @Column(name = "user_id")
     private UUID userId;
 
+    @Column(name = "color")
+    private String color = "#792BFF";
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -53,11 +56,13 @@ public class Reminder {
         if (createdAt == null) createdAt = now;
         if (updatedAt == null) updatedAt = now;
         if (completed == null) completed = false;
+        if (color == null || color.isBlank()) color = "#792BFF";
     }
 
     @PreUpdate
     public void preUpdate() {
         updatedAt = LocalDateTime.now();
         if (completed == null) completed = false;
+        if (color == null || color.isBlank()) color = "#792BFF";
     }
 }

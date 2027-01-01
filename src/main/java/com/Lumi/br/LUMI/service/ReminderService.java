@@ -46,6 +46,7 @@ public class ReminderService {
             String email = AuthUser.email();
             reminder.setCreatedBy(email != null ? email : "lumi-web");
         }
+        if (reminder.getColor() == null || reminder.getColor().isBlank()) reminder.setColor("#792BFF");
         Reminder saved = reminderRepository.save(reminder);
         try {
             notionIntegrationService.syncReminderToNotion(saved);
@@ -61,6 +62,9 @@ public class ReminderService {
             existing.setDescription(incoming.getDescription());
             existing.setReminderTime(incoming.getReminderTime());
             existing.setCompleted(Boolean.TRUE.equals(incoming.getCompleted()));
+            if (incoming.getColor() != null && !incoming.getColor().isBlank()) {
+                existing.setColor(incoming.getColor());
+            }
             Reminder saved = reminderRepository.save(existing);
             try {
                 notionIntegrationService.syncReminderToNotion(saved);
