@@ -44,6 +44,12 @@ public class Reminder {
     @Column(name = "color")
     private String color = "#792BFF";
 
+    @Column(name = "type")
+    private String type = "reminder"; // reminder | event
+
+    @Column(name = "category")
+    private String category = "Pessoal";
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -57,6 +63,8 @@ public class Reminder {
         if (updatedAt == null) updatedAt = now;
         if (completed == null) completed = false;
         if (color == null || color.isBlank()) color = "#792BFF";
+        if (type == null || type.isBlank()) type = "reminder";
+        if (category == null || category.isBlank()) category = "Pessoal";
     }
 
     @PreUpdate
@@ -64,5 +72,7 @@ public class Reminder {
         updatedAt = LocalDateTime.now();
         if (completed == null) completed = false;
         if (color == null || color.isBlank()) color = "#792BFF";
+        if (type == null || type.isBlank()) type = "reminder";
+        if (category == null || category.isBlank()) category = "Pessoal";
     }
 }

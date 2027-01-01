@@ -1,0 +1,5 @@
+ALTER TABLE tb_reminders
+    ADD COLUMN IF NOT EXISTS type VARCHAR(30) NOT NULL DEFAULT 'reminder';
+
+ALTER TABLE tb_reminders
+    ADD COLUMN IF NOT EXISTS category VARCHAR(60) NOT NULL DEFAULT 'Pessoal';

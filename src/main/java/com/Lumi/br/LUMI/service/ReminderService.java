@@ -47,6 +47,8 @@ public class ReminderService {
             reminder.setCreatedBy(email != null ? email : "lumi-web");
         }
         if (reminder.getColor() == null || reminder.getColor().isBlank()) reminder.setColor("#792BFF");
+        if (reminder.getType() == null || reminder.getType().isBlank()) reminder.setType("reminder");
+        if (reminder.getCategory() == null || reminder.getCategory().isBlank()) reminder.setCategory("Pessoal");
         Reminder saved = reminderRepository.save(reminder);
         try {
             notionIntegrationService.syncReminderToNotion(saved);
@@ -64,6 +66,12 @@ public class ReminderService {
             existing.setCompleted(Boolean.TRUE.equals(incoming.getCompleted()));
             if (incoming.getColor() != null && !incoming.getColor().isBlank()) {
                 existing.setColor(incoming.getColor());
+            }
+            if (incoming.getType() != null && !incoming.getType().isBlank()) {
+                existing.setType(incoming.getType());
+            }
+            if (incoming.getCategory() != null && !incoming.getCategory().isBlank()) {
+                existing.setCategory(incoming.getCategory());
             }
             Reminder saved = reminderRepository.save(existing);
             try {
