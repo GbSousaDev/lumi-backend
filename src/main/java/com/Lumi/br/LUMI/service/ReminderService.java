@@ -52,7 +52,11 @@ public class ReminderService {
         if (reminder.getRecurrenceType() == null || reminder.getRecurrenceType().isBlank()) reminder.setRecurrenceType("none");
         Reminder saved = reminderRepository.save(reminder);
         try {
-            notionIntegrationService.syncReminderToNotion(saved);
+            String notionPageId = notionIntegrationService.syncReminderToNotion(saved);
+            if (notionPageId != null && !notionPageId.isBlank() && !notionPageId.equals(saved.getNotionPageId())) {
+                saved.setNotionPageId(notionPageId);
+                saved = reminderRepository.save(saved);
+            }
         } catch (Exception e) {
             log.warn("Notion sync skipped/failed for reminder id={}: {}", saved.getId(), e.getMessage());
         }
@@ -81,7 +85,11 @@ public class ReminderService {
             existing.setExcludedDates(incoming.getExcludedDates());
             Reminder saved = reminderRepository.save(existing);
             try {
-                notionIntegrationService.syncReminderToNotion(saved);
+                String notionPageId = notionIntegrationService.syncReminderToNotion(saved);
+                if (notionPageId != null && !notionPageId.isBlank() && !notionPageId.equals(saved.getNotionPageId())) {
+                    saved.setNotionPageId(notionPageId);
+                    saved = reminderRepository.save(saved);
+                }
             } catch (Exception e) {
                 log.warn("Notion sync skipped/failed for reminder id={}: {}", saved.getId(), e.getMessage());
             }

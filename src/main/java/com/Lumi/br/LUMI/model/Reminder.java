@@ -66,6 +66,9 @@ public class Reminder {
     @Column(name = "excluded_dates", columnDefinition = "TEXT")
     private String excludedDates; // comma-separated yyyy-MM-dd
 
+    @Column(name = "notion_page_id")
+    private String notionPageId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
