@@ -31,7 +31,9 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/health", "/api/auth/**", "/api/integrations/**", "/h2-console/**", "/ws-lumialert/**").permitAll()
+                        .requestMatchers("/api/health", "/api/auth/**", "/h2-console/**", "/ws-lumialert/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/integrations/notion/status").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/integrations/notion/sync").authenticated()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll()
                 )
