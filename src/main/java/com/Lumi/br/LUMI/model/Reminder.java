@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -53,6 +54,18 @@ public class Reminder {
     @Column(name = "category")
     private String category = "Pessoal";
 
+    @Column(name = "recurrence_type")
+    private String recurrenceType = "none"; // none | weekly
+
+    @Column(name = "recurrence_days")
+    private String recurrenceDays; // e.g. "1,3,5" (Mon=1..Sun=7 ISO)
+
+    @Column(name = "recurrence_until")
+    private LocalDate recurrenceUntil;
+
+    @Column(name = "excluded_dates", columnDefinition = "TEXT")
+    private String excludedDates; // comma-separated yyyy-MM-dd
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -68,6 +81,7 @@ public class Reminder {
         if (color == null || color.isBlank()) color = "#792BFF";
         if (type == null || type.isBlank()) type = "reminder";
         if (category == null || category.isBlank()) category = "Pessoal";
+        if (recurrenceType == null || recurrenceType.isBlank()) recurrenceType = "none";
     }
 
     @PreUpdate
@@ -77,5 +91,6 @@ public class Reminder {
         if (color == null || color.isBlank()) color = "#792BFF";
         if (type == null || type.isBlank()) type = "reminder";
         if (category == null || category.isBlank()) category = "Pessoal";
+        if (recurrenceType == null || recurrenceType.isBlank()) recurrenceType = "none";
     }
 }

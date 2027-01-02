@@ -49,6 +49,7 @@ public class ReminderService {
         if (reminder.getColor() == null || reminder.getColor().isBlank()) reminder.setColor("#792BFF");
         if (reminder.getType() == null || reminder.getType().isBlank()) reminder.setType("reminder");
         if (reminder.getCategory() == null || reminder.getCategory().isBlank()) reminder.setCategory("Pessoal");
+        if (reminder.getRecurrenceType() == null || reminder.getRecurrenceType().isBlank()) reminder.setRecurrenceType("none");
         Reminder saved = reminderRepository.save(reminder);
         try {
             notionIntegrationService.syncReminderToNotion(saved);
@@ -74,6 +75,10 @@ public class ReminderService {
             if (incoming.getCategory() != null && !incoming.getCategory().isBlank()) {
                 existing.setCategory(incoming.getCategory());
             }
+            existing.setRecurrenceType(incoming.getRecurrenceType() == null || incoming.getRecurrenceType().isBlank() ? "none" : incoming.getRecurrenceType());
+            existing.setRecurrenceDays(incoming.getRecurrenceDays());
+            existing.setRecurrenceUntil(incoming.getRecurrenceUntil());
+            existing.setExcludedDates(incoming.getExcludedDates());
             Reminder saved = reminderRepository.save(existing);
             try {
                 notionIntegrationService.syncReminderToNotion(saved);
