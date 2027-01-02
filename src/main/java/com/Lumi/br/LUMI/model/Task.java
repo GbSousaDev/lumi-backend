@@ -43,6 +43,9 @@ public class Task {
     @Column
     private String color;
 
+    @Column(name = "project_id")
+    private Long projectId;
+
     @Column(name = "user_id")
     private UUID userId;
 

@@ -37,6 +37,7 @@ public class TaskService {
         task.setUserId(currentUserId());
         if (task.getCompleted() == null) task.setCompleted(false);
         if (task.getPriority() == null || task.getPriority().isBlank()) task.setPriority("medium");
+        // projectId is optional; keep as provided
         return taskRepository.save(task);
     }
 
@@ -49,6 +50,7 @@ public class TaskService {
             existing.setPriority(incoming.getPriority() == null || incoming.getPriority().isBlank() ? "medium" : incoming.getPriority());
             existing.setCategory(incoming.getCategory());
             existing.setColor(incoming.getColor());
+            existing.setProjectId(incoming.getProjectId());
             return taskRepository.save(existing);
         });
     }

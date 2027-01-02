@@ -12,4 +12,6 @@ import java.util.UUID;
 public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findAllByUserIdOrderByDueDateAscCreatedAtDesc(UUID userId);
     Optional<Task> findByIdAndUserId(Long id, UUID userId);
+    long countByUserIdAndProjectId(UUID userId, Long projectId);
+    long countByUserIdAndProjectIdAndCompletedTrue(UUID userId, Long projectId);
 }
